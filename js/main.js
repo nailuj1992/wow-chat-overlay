@@ -17,7 +17,9 @@
 
   const hasYouTube = !!(cfg.youtube_key && (cfg.youtube_video || cfg.youtube_channel));
   const platformCount = (cfg.twitchChannels.length ? 1 : 0) + (hasYouTube ? 1 : 0);
-  WC.showPlatform = cfg.platform_icon === 'auto' ? platformCount > 1 : ['1', 'true', 'yes'].includes(String(cfg.platform_icon));
+  // The demo (and the config preview, which drops the key) counts YouTube as configured without a key
+  const shownCount = cfg.demo ? (cfg.twitchChannels.length ? 1 : 0) + (cfg.youtube_video || cfg.youtube_channel ? 1 : 0) : platformCount;
+  WC.showPlatform = cfg.platform_icon === 'auto' ? shownCount > 1 : ['1', 'true', 'yes'].includes(String(cfg.platform_icon));
 
   // ---- Filters ----
   function isHidden(m) {

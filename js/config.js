@@ -45,7 +45,8 @@ WC.DEFAULTS = {
   fade: 90,                 // Seconds until a message fades; 0 = never
   restore: 600,             // Keep messages across page reloads (e.g. phone apps reloading on rotation) up to this many seconds old,
                             // never past their fade time. 0 = off
-  platform_icon: 'auto',    // auto (only when 2+ platforms) | 1 | 0
+  platform_icon: 'auto',    // Show which platform each line comes from: auto (only when 2+ platforms) | 1 | 0
+  platform_style: 'icon',   // icon = logo before the name | realm = WoW realm after the name: [Ana-YouTube]
 
   // Which WoW chat channel each viewer role maps to.
   // Options: say, yell, whisper, guild, officer, party, partyLeader, raid, raidLeader, raidWarning, emote
