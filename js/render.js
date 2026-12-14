@@ -183,11 +183,68 @@
     }
   }
 
-  function platformBadge(platform) {
+  // Platform marker (platform_icon / platform_style). Icons are inline SVG so they also work from file://
+  const PLATFORMS = {
+    twitch: {
+      name: 'Twitch',
+      shapes: [
+        ['path', { d: 'M4.3 2 3 5.4V20h4.9v2.6h2.7l2.6-2.6h4L22 15.2V2z', fill: '#9146FF' }],
+        ['path', { d: 'M5.8 3.8h14.4v10.6l-3.1 3.1h-4.9l-2.6 2.6v-2.6H5.8z', fill: '#FFFFFF' }],
+        ['path', { d: 'M11 7.3h1.8v5.2H11zM15.9 7.3h1.8v5.2h-1.8z', fill: '#9146FF' }],
+      ],
+    },
+    youtube: {
+      name: 'YouTube',
+      shapes: [
+        ['rect', { x: 1, y: 5, width: 22, height: 14, rx: 4, fill: '#FF0000' }],
+        ['path', { d: 'M10 8.8v6.4l5.6-3.2z', fill: '#FFFFFF' }],
+      ],
+    },
+    kick: {
+      name: 'Kick',
+      shapes: [
+        ['rect', { x: 2, y: 2, width: 20, height: 20, rx: 3, fill: '#53FC18' }],
+        ['path', { d: 'M7 6h3v4h1.5V8.5H13V7h3v4h-1.5v2H16v4h-3v-1.5h-1.5V14H10v4H7z', fill: '#000000' }],
+      ],
+    },
+  };
+
+  const platformName = (p) => (PLATFORMS[p] ? PLATFORMS[p].name : p.charAt(0).toUpperCase() + p.slice(1));
+
+  function platformIcon(platform) {
     const b = document.createElement('span');
     b.className = 'platform ' + platform;
-    b.textContent = { twitch: 'TW', youtube: 'YT', demo: 'DEMO' }[platform] || platform.slice(0, 2).toUpperCase();
+    b.title = platformName(platform);
+    const def = PLATFORMS[platform];
+    if (!def) { // unknown platform: short text badge
+      b.classList.add('text');
+      b.textContent = platform.slice(0, 2).toUpperCase();
+      return b;
+    }
+    const NS = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(NS, 'svg');
+    svg.setAttribute('viewBox', '0 0 24 24');
+    svg.setAttribute('aria-hidden', 'true');
+    for (const [tag, attrs] of def.shapes) {
+      const el = document.createElementNS(NS, tag);
+      for (const k in attrs) el.setAttribute(k, attrs[k]);
+      svg.append(el);
+    }
+    b.append(svg);
     return b;
+  }
+
+  /** Name as nodes, with "-Platform" like a WoW realm when platform_style=realm. */
+  function nameNodes(m, brackets, realm) {
+    const nodes = [(brackets ? '[' : '') + m.user.name];
+    if (realm) {
+      const r = document.createElement('span');
+      r.className = 'realm';
+      r.textContent = '-' + platformName(m.platform);
+      nodes.push(r);
+    }
+    if (brackets) nodes.push(']');
+    return nodes;
   }
 
   WC.render = function (m) {
@@ -201,7 +258,10 @@
     if (m.id) el.dataset.msgid = m.platform + ':' + m.id;
     if (m.user && m.user.id) el.dataset.user = m.platform + ':' + m.user.id;
 
-    if (WC.showPlatform && m.platform && ch !== 'status') el.append(platformBadge(m.platform));
+    const marker = WC.showPlatform && m.platform && ch !== 'status';
+    const realm = marker && WC.config.platform_style === 'realm';
+    // Realm style needs a name to attach to; lines without one (system) get nothing
+    if (marker && !realm) el.append(platformIcon(m.platform));
 
     if (def.style !== 'plain' && m.user) {
       const name = document.createElement('span');
@@ -210,13 +270,13 @@
 
       if (def.style === 'label') {
         el.append(`[${t[ch]}] `);
-        name.textContent = `[${m.user.name}]`;
+        name.append(...nameNodes(m, true, realm));
         el.append(name, ': ');
       } else if (def.style === 'verb') {
-        name.textContent = `[${m.user.name}]`;
+        name.append(...nameNodes(m, true, realm));
         el.append(name, ` ${t[ch]}: `);
       } else { // emote: "Name dances with joy"
-        name.textContent = m.user.name;
+        name.append(...nameNodes(m, false, realm));
         el.append(name, ' ');
       }
     }

@@ -74,7 +74,8 @@ Names use the user's Twitch/YouTube color by default (`names=class` for WoW clas
 | `max` | `50` | Max lines |
 | `fade` | `90` | Seconds until a line fades, `0` = never |
 | `restore` | `600` | Keep recent lines when the page reloads (phone streaming apps reload it on rotation), up to this many seconds old and never past `fade`. `0` = off |
-| `platform_icon` | `auto` | TW/YT badge: `auto`, `1`, `0` |
+| `platform_icon` | `auto` | Show which platform each line comes from: `auto` (only with 2+ platforms), `1`, `0` |
+| `platform_style` | `icon` | `icon` = Twitch/YouTube logo before the name; `realm` = WoW realm after it, `[Ana-YouTube] says:` (system lines get no marker) |
 | `role_broadcaster` / `role_moderator` / `role_vip` / `role_subscriber` / `role_default` / `role_bot` | see above | `say, yell, whisper, emote, guild, officer, party, partyLeader, raid, raidLeader, raidWarning` |
 | `demo` | `0` | Fake messages for testing |
 

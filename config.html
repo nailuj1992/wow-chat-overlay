@@ -110,8 +110,12 @@
         <div><label for="f-tab">Tab label (empty = none)</label><input type="text" id="f-tab" name="tab"></div>
         <div><label for="f-font">Font override</label><input type="text" id="f-font" name="font" placeholder="Friz Quadrata TT"></div>
       </div>
-      <label for="f-platform_icon">Platform badge</label>
-      <select id="f-platform_icon" name="platform_icon"><option value="auto">Auto (only with 2+ platforms)</option><option value="1">Always</option><option value="0">Never</option></select>
+      <div class="row">
+        <div><label for="f-platform_icon">Show platform</label>
+        <select id="f-platform_icon" name="platform_icon"><option value="auto">Auto (only with 2+ platforms)</option><option value="1">Always</option><option value="0">Never</option></select></div>
+        <div><label for="f-platform_style">Platform style</label>
+        <select id="f-platform_style" name="platform_style"><option value="icon">Icon before the name</option><option value="realm">Realm: [Ana-YouTube]</option></select></div>
+      </div>
     </fieldset>
 
     <fieldset>
