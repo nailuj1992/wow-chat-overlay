@@ -3,6 +3,7 @@ WC.Demo = function (emit) {
   const users = [
     { name: 'Avuuna_Naliu', roles: { moderator: true } },
     { name: 'DuelosRPGbot', roles: { moderator: true } },
+    { name: 'TriviaBot_2', roles: {} }, // bot pattern with digits/_ suffix
     { name: 'Jaindreytvv', roles: { broadcaster: true } },
     { name: 'Thrallmaster', roles: { subscriber: true } },
     { name: 'LeeroyJ', roles: {} },

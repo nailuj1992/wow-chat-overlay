@@ -67,6 +67,18 @@
 
   function classColor(key) { return CLASS_COLORS[hash(String(key).toLowerCase()) % CLASS_COLORS.length]; }
 
+  /**
+   * A user is a bot if login or display name is listed in `bots`, or ends in "bot"
+   * optionally followed by digits/underscores (DuelosRPGbot, MiBot2, bot_, RPGbot_01).
+   * Names like "BotellaLoca" or "bot_tts" are not caught by the pattern: list them in `bots`.
+   */
+  const BOT_NAME = /bot[\d_]*$/i;
+  function isBot(u) {
+    if (!u) return false;
+    const names = [u.login, u.name].filter(Boolean).map(n => n.trim().replace(/^@/, ''));
+    return names.some(n => BOT_NAME.test(n) || WC.config.botUsers.has(n.toLowerCase()));
+  }
+
   function pickChannel(m) {
     const cfg = WC.config;
     if (m.kind === 'system') return 'system';
@@ -75,11 +87,8 @@
     if (m.kind === 'announcement' || m.kind === 'highlight' || m.kind === 'superchat') return 'raidWarning';
     if (m.kind === 'cheer') return 'yell';
     const r = (m.user && m.user.roles) || {};
-    // Bots ("...bot" at the end of the name, any case) win over viewer roles
-    const u = m.user || {};
-    if (cfg.role_bot && CHANNELS[cfg.role_bot] && [u.login, u.name].some(n => /bot$/i.test(n || ''))) {
-      return cfg.role_bot;
-    }
+    // Bots win over viewer roles
+    if (cfg.role_bot && CHANNELS[cfg.role_bot] && isBot(m.user)) return cfg.role_bot;
     let ch = cfg.role_default;
     if (r.broadcaster) ch = cfg.role_broadcaster;
     else if (r.moderator) ch = cfg.role_moderator;
@@ -215,4 +224,5 @@
   };
 
   WC.CHANNELS = CHANNELS;
+  WC.isBot = isBot;
 })();
