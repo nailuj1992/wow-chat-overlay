@@ -57,7 +57,7 @@ Names use the user's Twitch/YouTube color by default (`names=class` for WoW clas
 |---|---|---|
 | `twitch` | – | Channel(s), comma separated |
 | `hide` | common bots | Users to hide, comma separated (Nightbot, StreamElements, SoundAlerts, Streamlabs, Moobot, Fossabot…) |
-| `bots` | – | Extra users always treated as bots (`role_bot`), whatever their name, comma separated |
+| `bots` | common bots | Users always treated as bots (`role_bot`), whatever their name, comma separated (StreamElements, Streamlabs, SoundAlerts, BotRixOficial, CommanderRoot…). Empty = none. Users in `hide` stay hidden |
 | `hide_commands` | `1` | Hide messages starting with `!` |
 | `show_commands` | `s` | Commands still shown, prefix removed (`!s hola` → `hola`, e.g. TTS). Comma separated, empty = none |
 | `events` | `1` | Show subs/raids/gifts |

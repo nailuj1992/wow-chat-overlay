@@ -53,7 +53,9 @@ WC.DEFAULTS = {
   role_subscriber: 'guild',
   role_default: 'say',
   role_bot: 'yell',         // Bots: name ends in "bot", optionally followed by digits/_ (DuelosRPGbot, MiBot2, bot_), or listed in `bots`. Wins over other roles. Empty = off
-  bots: '',                 // Extra users always treated as bots, whatever their name, comma separated (e.g. streamelements,botrixoficial)
+  // Users always treated as bots, whatever their name (known bots the name pattern misses). Comma separated, empty = none.
+  // Hidden users (`hide`) stay hidden: these only show as bots once removed from `hide`.
+  bots: 'streamelements,streamlabs,soundalerts,botrixoficial,commanderroot,pokemoncommunitygame,blerp,frostytoolsdotcom,own3d',
 
   demo: false,              // Fake messages for previewing
 };

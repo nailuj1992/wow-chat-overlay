@@ -57,7 +57,7 @@ Rules:
 
 ## Current defaults
 
-Background 0.7, size 400×250 (0 = fill source), name colors `platform`, font 14px, fade 90s, max 50, labels `en`. No default channel. Users whose login or display name ends in `bot` optionally followed by digits/`_` (`/bot[\d_]*$/i`), or who are listed in `bots`, render as `role_bot` (`yell`), ahead of broadcaster/mod/VIP/sub roles; `/me`, announcements and system lines keep their own style. Messages starting with `!` are hidden, except commands in `show_commands` (default `s`, the TTS command), which are shown with the `!cmd ` prefix stripped.
+Background 0.7, size 400×250 (0 = fill source), name colors `platform`, font 14px, fade 90s, max 50, labels `en`. No default channel. Users whose login or display name ends in `bot` optionally followed by digits/`_` (`/bot[\d_]*$/i`), or who are listed in `bots` (default: known bots the pattern misses, e.g. streamelements, streamlabs, botrixoficial), render as `role_bot` (`yell`), ahead of broadcaster/mod/VIP/sub roles; `/me`, announcements and system lines keep their own style. Messages starting with `!` are hidden, except commands in `show_commands` (default `s`, the TTS command), which are shown with the `!cmd ` prefix stripped.
 
 ## Testing
 
