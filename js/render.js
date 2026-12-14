@@ -34,11 +34,13 @@
       say: 'says', yell: 'yells', whisper: 'whispers',
       guild: 'Guild', officer: 'Officer', party: 'Party', partyLeader: 'Party Leader',
       raid: 'Raid', raidLeader: 'Raid Leader', raidWarning: 'Raid Warning',
+      streak: '{name} watched {n} consecutive streams and sparked a watch streak!',
     },
     es: {
       say: 'dice', yell: 'grita', whisper: 'susurra',
       guild: 'Hermandad', officer: 'Oficial', party: 'Grupo', partyLeader: 'Líder de grupo',
       raid: 'Banda', raidLeader: 'Líder de banda', raidWarning: 'Aviso de banda',
+      streak: '¡{name} vio {n} directos seguidos y encendió una racha!',
     },
   };
 
@@ -224,5 +226,10 @@
   };
 
   WC.CHANNELS = CHANNELS;
+  /** Localized text from LANG (`lang` setting), with {placeholders} filled from `vars`. */
+  WC.text = (key, vars = {}) => {
+    const s = (LANG[WC.config.lang] || LANG.en)[key] || LANG.en[key] || '';
+    return s.replace(/\{(\w+)\}/g, (all, k) => (k in vars ? String(vars[k]) : all));
+  };
   WC.isBot = isBot;
 })();

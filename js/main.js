@@ -45,17 +45,76 @@
     return true;
   }
 
-  function add(m) {
+  // ---- Recent messages survive reloads ----
+  // Phone streaming apps reload the page when the device rotates, which used to wipe the chat.
+  // Raw messages (before filters) are kept in localStorage per source and replayed on load.
+  const store = (function () {
+    const maxAge = (cfg.fade > 0 ? Math.min(cfg.fade, cfg.restore) : cfg.restore) * 1000;
+    const key = 'wc:log:' + [cfg.twitchChannels.join(','), cfg.youtube_video, cfg.youtube_channel].join('|');
+    let ls = null;
+    try { ls = !cfg.demo && maxAge > 0 ? window.localStorage : null; } catch (e) { /* blocked (file://, privacy) */ }
+    let entries = []; // [{ t: receivedAt ms, m: raw message }]
+    let timer = null;
+
+    const fresh = (e) => Date.now() - e.t < maxAge;
+    function save() {
+      clearTimeout(timer); timer = null;
+      entries = entries.filter(fresh).slice(-200);
+      try { ls.setItem(key, JSON.stringify(entries)); } catch (e) { /* quota or blocked */ }
+    }
+    function saveSoon() { if (!timer) timer = setTimeout(save, 300); }
+
+    if (ls) {
+      try { entries = (JSON.parse(ls.getItem(key)) || []).filter(e => e && e.m && fresh(e)); } catch (e) { entries = []; }
+      window.addEventListener('pagehide', () => timer && save());
+    }
+
+    return {
+      /** Messages from before the reload, oldest first. */
+      saved: entries.slice(),
+      push(m, t) {
+        if (!ls || m.kind === 'status') return;
+        entries.push({ t, m: JSON.parse(JSON.stringify(m)) });
+        saveSoon();
+      },
+      remove(test) {
+        if (!ls) return;
+        const before = entries.length;
+        entries = entries.filter(e => !test(e.m));
+        if (entries.length !== before) saveSoon();
+      },
+    };
+  })();
+
+  /**
+   * Shows a message. Restored messages pass `restored: { t, before }`: when they were received
+   * (so they fade on time) and the element to insert them above.
+   */
+  function add(m, restored) {
+    const t = restored ? restored.t : Date.now();
+    if (!restored) store.push(m, t);
     if (stripShownCommand(m) && !m.fragments.length) return; // bare "!s"
     if (isHidden(m)) return;
     const el = WC.render(m);
-    log.append(el);
+    log.insertBefore(el, restored ? restored.before : null);
     while (log.children.length > cfg.max) log.firstElementChild.remove();
     if (cfg.fade > 0) {
       setTimeout(() => {
         el.classList.add('fade');
         setTimeout(() => el.remove(), 2100);
-      }, cfg.fade * 1000);
+      }, Math.max(0, cfg.fade * 1000 - (Date.now() - t)));
+    }
+  }
+
+  /** Puts back the messages saved before a reload, above anything that arrived meanwhile. */
+  function restore() {
+    const saved = store.saved;
+    if (!saved.length) return;
+    const before = log.firstElementChild; // null = log is empty, append
+    const seen = new Set([...log.children].map(el => el.dataset.msgid).filter(Boolean));
+    for (const { t, m } of saved) {
+      if (m.id && seen.has(m.platform + ':' + m.id)) continue;
+      add(m, { t, before });
     }
   }
 
@@ -65,6 +124,8 @@
     else if (userId) sel = `[data-user="${CSS.escape(platform + ':' + userId)}"]`;
     else sel = `.msg[data-msgid^="${CSS.escape(platform + ':')}"]`;
     log.querySelectorAll(sel).forEach(el => el.remove());
+    store.remove(m => m.platform === platform &&
+      (msgId ? m.id === msgId : userId ? !!m.user && m.user.id === userId : true));
   }
 
   function status(text) {
@@ -75,13 +136,24 @@
     setTimeout(() => { el.classList.add('fade'); setTimeout(() => el.remove(), 2100); }, 5000);
   }
 
-  WC.addMessage = add;
-  const handlers = { onMessage: add, onClear: clear, onStatus: status, onRoom: (id) => WC.Emotes.loadTwitch(id) };
+  WC.addMessage = (m) => add(m);
+  WC.clearMessages = clear;
+  const handlers = { onMessage: (m) => add(m), onClear: clear, onStatus: status, onRoom: (id) => WC.Emotes.loadTwitch(id) };
 
   // ---- Start ----
-  WC.Emotes.loadGlobal().then(() => {
-    if (cfg.demo) WC.Demo(add);
+  const globalEmotes = WC.Emotes.loadGlobal();
+  globalEmotes.then(() => {
+    if (cfg.demo) WC.Demo((m) => add(m));
   });
+
+  // Restore once the emotes the saved messages use are loaded (at most ~3s), so 7TV/BTTV/FFZ words show as images
+  if (store.saved.length) {
+    const scopes = new Set(store.saved.flatMap(e => e.m.emoteScopes || []));
+    const loads = [...scopes].map(s => s.startsWith('tw:') ? WC.Emotes.loadTwitch(s.slice(3))
+      : s.startsWith('yt:') ? WC.Emotes.loadYouTube(s.slice(3)) : null).filter(Boolean);
+    const timeout = new Promise(r => setTimeout(r, 3000));
+    Promise.race([Promise.all([globalEmotes, ...loads]), timeout]).then(restore, restore);
+  }
 
   if (cfg.twitchChannels.length) new WC.TwitchChat(cfg.twitchChannels, handlers);
 

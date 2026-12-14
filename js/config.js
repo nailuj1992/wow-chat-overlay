@@ -26,7 +26,7 @@ WC.DEFAULTS = {
   hide: 'nightbot,streamelements,streamlabs,soundalerts,moobot,fossabot,wizebot,sery_bot,kofistreambot,botrixoficial,commanderroot,pokemoncommunitygame,blerp,frostytoolsdotcom,tangiabot,own3d,creatisbot',
   hide_commands: true,      // Hide messages starting with "!"
   show_commands: 's',       // Commands still shown, without the prefix ("!s hola" -> "hola"), e.g. TTS. Comma separated
-  events: true,             // Show subs / raids / gifts as yellow system lines
+  events: true,             // Show subs / raids / gifts / watch streaks as yellow system lines
 
   // Emotes
   emotes: '7tv,bttv,ffz',   // Third-party emote providers (Twitch/YouTube native always on)
@@ -43,6 +43,8 @@ WC.DEFAULTS = {
   tab: 'General',           // Tab label; empty = no tab
   max: 50,                  // Max messages on screen
   fade: 90,                 // Seconds until a message fades; 0 = never
+  restore: 600,             // Keep messages across page reloads (e.g. phone apps reloading on rotation) up to this many seconds old,
+                            // never past their fade time. 0 = off
   platform_icon: 'auto',    // auto (only when 2+ platforms) | 1 | 0
 
   // Which WoW chat channel each viewer role maps to.

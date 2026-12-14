@@ -47,7 +47,7 @@ GitHub Pages serves the `dev` branch root. Every merge into `dev` goes live in 1
 | Bot (name ends in `bot`, optionally + digits/`_`: DuelosRPGbot, MiBot2, Bot_; or listed in `bots`) | `[Name] yells: msg` | red |
 | Cheer (bits)       | `[Name] yells: msg`              | red        |
 | Announcement / highlighted / Super Chat | `[Raid Warning] [Name]: msg` | red, bold |
-| Subs, raids, gifts | system line                      | yellow     |
+| Subs, raids, gifts, watch streaks | system line         | yellow     |
 
 Names use the user's Twitch/YouTube color by default (`names=class` for WoW class colors). Change mapping with `role_*` settings. The bot rule wins over other roles (a bot that is also a mod still yells); `role_bot=` (empty) turns it off. Bots whose name doesn't match (StreamElements, BotRixOficial, bot_tts…) can be added with `bots=`. Hidden users (`hide`) stay hidden even if they are bots.
 
@@ -60,7 +60,7 @@ Names use the user's Twitch/YouTube color by default (`names=class` for WoW clas
 | `bots` | common bots | Users always treated as bots (`role_bot`), whatever their name, comma separated (StreamElements, Streamlabs, SoundAlerts, BotRixOficial, CommanderRoot…). Empty = none. Users in `hide` stay hidden |
 | `hide_commands` | `1` | Hide messages starting with `!` |
 | `show_commands` | `s` | Commands still shown, prefix removed (`!s hola` → `hola`, e.g. TTS). Comma separated, empty = none |
-| `events` | `1` | Show subs/raids/gifts |
+| `events` | `1` | Show subs/raids/gifts and watch streaks shared in chat |
 | `emotes` | `7tv,bttv,ffz` | Third-party emote providers |
 | `lang` | `en` | `en` or `es` labels (`[Oficial]`, `dice:`…) |
 | `names` | `platform` | Name colors: `class` (WoW class colors), `platform` (Twitch/YouTube colors), `channel` (same as line) |
@@ -73,6 +73,7 @@ Names use the user's Twitch/YouTube color by default (`names=class` for WoW clas
 | `tab` | `General` | Tab label, empty to hide |
 | `max` | `50` | Max lines |
 | `fade` | `90` | Seconds until a line fades, `0` = never |
+| `restore` | `600` | Keep recent lines when the page reloads (phone streaming apps reload it on rotation), up to this many seconds old and never past `fade`. `0` = off |
 | `platform_icon` | `auto` | TW/YT badge: `auto`, `1`, `0` |
 | `role_broadcaster` / `role_moderator` / `role_vip` / `role_subscriber` / `role_default` / `role_bot` | see above | `say, yell, whisper, emote, guild, officer, party, partyLeader, raid, raidLeader, raidWarning` |
 | `demo` | `0` | Fake messages for testing |
