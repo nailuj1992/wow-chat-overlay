@@ -103,6 +103,9 @@
         <div><label for="f-fade">Fade after (s, 0 = never)</label><input type="number" id="f-fade" name="fade" min="0"></div>
         <div><label for="f-max">Max messages</label><input type="number" id="f-max" name="max" min="1"></div>
       </div>
+      <label for="f-restore">Keep chat after reloads, up to (s, 0 = off)</label>
+      <input type="number" id="f-restore" name="restore" min="0">
+      <small>Phone streaming apps reload the overlay when you rotate the device. Messages are never kept past their fade time.</small>
       <div class="row">
         <div><label for="f-tab">Tab label (empty = none)</label><input type="text" id="f-tab" name="tab"></div>
         <div><label for="f-font">Font override</label><input type="text" id="f-font" name="font" placeholder="Friz Quadrata TT"></div>
