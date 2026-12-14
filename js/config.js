@@ -52,7 +52,10 @@ WC.DEFAULTS = {
   role_vip: 'partyLeader',
   role_subscriber: 'guild',
   role_default: 'say',
-  role_bot: 'yell',         // Users whose name ends in "bot" (e.g. DuelosRPGbot). Wins over other roles. Empty = off
+  role_bot: 'yell',         // Bots: name ends in "bot", optionally followed by digits/_ (DuelosRPGbot, MiBot2, bot_), or listed in `bots`. Wins over other roles. Empty = off
+  // Users always treated as bots, whatever their name (known bots the name pattern misses). Comma separated, empty = none.
+  // Hidden users (`hide`) stay hidden: these only show as bots once removed from `hide`.
+  bots: 'streamelements,streamlabs,soundalerts,botrixoficial,commanderroot,pokemoncommunitygame,blerp,frostytoolsdotcom,own3d',
 
   demo: false,              // Fake messages for previewing
 };
@@ -73,6 +76,7 @@ WC.config = (function () {
   const list = (s) => String(s || '').split(',').map(x => x.trim().toLowerCase()).filter(Boolean);
   cfg.twitchChannels = list(cfg.twitch).map(c => c.replace(/^#/, ''));
   cfg.hiddenUsers = new Set(list(cfg.hide).map(u => u.replace(/^@/, '')));
+  cfg.botUsers = new Set(list(cfg.bots).map(u => u.replace(/^@/, '')));
   cfg.emoteProviders = list(cfg.emotes);
   cfg.shownCommands = new Set(list(cfg.show_commands).map(c => c.replace(/^!/, '')));
   return cfg;
