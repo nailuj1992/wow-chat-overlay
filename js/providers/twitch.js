@@ -170,11 +170,16 @@ WC.TwitchChat = (function () {
             });
             break;
           }
-          // Subs, resubs, gifts, raids...
-          if (tags['system-msg']) {
+          // Subs, resubs, gifts, raids, watch streaks...
+          let sys = tags['system-msg'];
+          // Watch streak shared in chat. Built from the count, as system-msg may be missing and is English only
+          if (tags['msg-id'] === 'viewermilestone' && tags['msg-param-category'] === 'watch-streak' && tags['msg-param-value']) {
+            sys = WC.text('streak', { name: u.name, n: tags['msg-param-value'] });
+          }
+          if (sys) {
             this.h.onMessage({
               id: tags.id + '-sys', platform: 'twitch', kind: 'system', user: u, isEvent: true,
-              text: tags['system-msg'], fragments: [{ type: 'text', text: tags['system-msg'] }], emoteScopes: scopes,
+              text: sys, fragments: [{ type: 'text', text: sys }], emoteScopes: scopes,
             });
           }
           if (text) {

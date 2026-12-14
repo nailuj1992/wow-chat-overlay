@@ -26,7 +26,7 @@ WC.DEFAULTS = {
   hide: 'nightbot,streamelements,streamlabs,soundalerts,moobot,fossabot,wizebot,sery_bot,kofistreambot,botrixoficial,commanderroot,pokemoncommunitygame,blerp,frostytoolsdotcom,tangiabot,own3d,creatisbot',
   hide_commands: true,      // Hide messages starting with "!"
   show_commands: 's',       // Commands still shown, without the prefix ("!s hola" -> "hola"), e.g. TTS. Comma separated
-  events: true,             // Show subs / raids / gifts as yellow system lines
+  events: true,             // Show subs / raids / gifts / watch streaks as yellow system lines
 
   // Emotes
   emotes: '7tv,bttv,ffz',   // Third-party emote providers (Twitch/YouTube native always on)
