@@ -35,12 +35,20 @@
       guild: 'Guild', officer: 'Officer', party: 'Party', partyLeader: 'Party Leader',
       raid: 'Raid', raidLeader: 'Raid Leader', raidWarning: 'Raid Warning',
       streak: '{name} watched {n} consecutive streams and sparked a watch streak!',
+      timeout: '{name} has been silenced for {time}.',
+      ban: '{name} has been banned from the channel.',
+      units: { d: ['day', 'days'], h: ['hour', 'hours'], m: ['minute', 'minutes'], s: ['second', 'seconds'] },
+      and: 'and',
     },
     es: {
       say: 'dice', yell: 'grita', whisper: 'susurra',
       guild: 'Hermandad', officer: 'Oficial', party: 'Grupo', partyLeader: 'Líder de grupo',
       raid: 'Banda', raidLeader: 'Líder de banda', raidWarning: 'Aviso de banda',
       streak: '¡{name} vio {n} directos seguidos y encendió una racha!',
+      timeout: 'Se ha silenciado a {name} durante {time}.',
+      ban: 'Se ha expulsado a {name} del canal.',
+      units: { d: ['día', 'días'], h: ['hora', 'horas'], m: ['minuto', 'minutos'], s: ['segundo', 'segundos'] },
+      and: 'y',
     },
   };
 
@@ -287,6 +295,19 @@
 
   WC.CHANNELS = CHANNELS;
   /** Localized text from LANG (`lang` setting), with {placeholders} filled from `vars`. */
+  /** "10 minutes", "1 hour and 30 minutes" (two largest units), localized. */
+  WC.duration = (seconds) => {
+    const t = LANG[WC.config.lang] || LANG.en;
+    let rest = Math.max(1, Math.round(seconds));
+    const parts = [];
+    for (const [u, size] of [['d', 86400], ['h', 3600], ['m', 60], ['s', 1]]) {
+      const n = Math.floor(rest / size);
+      rest -= n * size;
+      if (n) parts.push(`${n} ${t.units[u][n === 1 ? 0 : 1]}`);
+    }
+    return parts.slice(0, 2).join(` ${t.and} `);
+  };
+
   WC.text = (key, vars = {}) => {
     const s = (LANG[WC.config.lang] || LANG.en)[key] || LANG.en[key] || '';
     return s.replace(/\{(\w+)\}/g, (all, k) => (k in vars ? String(vars[k]) : all));

@@ -191,9 +191,15 @@ WC.TwitchChat = (function () {
           break;
         }
 
-        case 'CLEARCHAT': // ban/timeout (with user) or /clear (without)
-          this.h.onClear({ platform: 'twitch', userId: tags['target-user-id'] || null });
+        case 'CLEARCHAT': { // ban/timeout (with user) or /clear (without)
+          const userId = tags['target-user-id'] || null;
+          const duration = Number(tags['ban-duration']) || 0; // seconds; missing = permanent ban
+          this.h.onClear({
+            platform: 'twitch', userId, login: userId ? params[1] || '' : '',
+            action: !userId ? 'clear' : duration ? 'timeout' : 'ban', duration,
+          });
           break;
+        }
 
         case 'CLEARMSG':
           this.h.onClear({ platform: 'twitch', msgId: tags['target-msg-id'] });

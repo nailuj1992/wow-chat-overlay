@@ -148,7 +148,12 @@ WC.YouTubeChat = (function () {
           break;
         case 'userBannedEvent': {
           const b = s.userBannedDetails && s.userBannedDetails.bannedUserDetails;
-          if (b) this.h.onClear({ platform: 'youtube', userId: b.channelId });
+          const d = s.userBannedDetails || {};
+          const temporary = d.banType === 'temporary';
+          if (b) this.h.onClear({
+            platform: 'youtube', userId: b.channelId, name: b.displayName,
+            action: temporary ? 'timeout' : 'ban', duration: temporary ? Number(d.banDurationSeconds) || 0 : 0,
+          });
           break;
         }
       }
