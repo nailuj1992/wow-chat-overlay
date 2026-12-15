@@ -68,6 +68,7 @@ html, body {
   transition: opacity 2s linear;
 }
 .msg.fade { opacity: 0; }
+.msg.removed { opacity: 0; transition: opacity .6s linear; } /* deleted / timed out / banned */
 
 @keyframes msg-in {
   from { opacity: 0; transform: translateY(4px); }

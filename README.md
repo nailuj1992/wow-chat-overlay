@@ -60,6 +60,7 @@ Names use the user's Twitch/YouTube color by default (`names=class` for WoW clas
 | `bots` | common bots | Users always treated as bots (`role_bot`), whatever their name, comma separated (StreamElements, Streamlabs, SoundAlerts, BotRixOficial, CommanderRoot…). Empty = none. Users in `hide` stay hidden |
 | `hide_commands` | `1` | Hide messages starting with `!` |
 | `show_commands` | `s` | Commands still shown, prefix removed (`!s hola` → `hola`, e.g. TTS). Comma separated, empty = none |
+| `mod_notices` | `1` | Yellow WoW-style line when a mod times out or bans someone (`Ana has been silenced for 10 minutes.`). The user's lines fade out either way |
 | `events` | `1` | Show subs/raids/gifts and watch streaks shared in chat |
 | `emotes` | `7tv,bttv,ffz` | Third-party emote providers |
 | `lang` | `en` | `en` or `es` labels (`[Oficial]`, `dice:`…) |
@@ -79,7 +80,7 @@ Names use the user's Twitch/YouTube color by default (`names=class` for WoW clas
 | `role_broadcaster` / `role_moderator` / `role_vip` / `role_subscriber` / `role_default` / `role_bot` | see above | `say, yell, whisper, emote, guild, officer, party, partyLeader, raid, raidLeader, raidWarning` |
 | `demo` | `0` | Fake messages for testing |
 
-Deleted messages, timeouts, bans and `/clear` remove lines from the overlay too.
+Deleted messages, timeouts, bans and `/clear` remove lines from the overlay too (they fade out in 0.6s). Timeouts and bans also show a yellow WoW-style notice, `Ana has been silenced for 10 minutes.` / `Ana has been banned from the channel.` (in Spanish with `lang=es`); turn it off with `mod_notices=0`.
 
 ## YouTube
 

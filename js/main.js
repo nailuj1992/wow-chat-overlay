@@ -92,9 +92,20 @@
    * Shows a message. Restored messages pass `restored: { t, before }`: when they were received
    * (so they fade on time) and the element to insert them above.
    */
+  // Display names of recent chatters, so ban/timeout notices can name them (Twitch only sends the login)
+  const names = new Map(); // 'platform:userId' -> name
+  function rememberName(m) {
+    if (!m.user || !m.user.id || !m.user.name) return;
+    const key = m.platform + ':' + m.user.id;
+    names.delete(key);
+    names.set(key, m.user.name);
+    if (names.size > 500) names.delete(names.keys().next().value);
+  }
+
   function add(m, restored) {
     const t = restored ? restored.t : Date.now();
     if (!restored) store.push(m, t);
+    rememberName(m);
     if (stripShownCommand(m) && !m.fragments.length) return; // bare "!s"
     if (isHidden(m)) return;
     const el = WC.render(m);
@@ -120,14 +131,32 @@
     }
   }
 
-  function clear({ platform, userId, msgId }) {
+  /** Removes deleted messages / a timed out or banned user's lines (fading out), and shows the mod notice. */
+  function clear({ platform, userId, msgId, login, name, action, duration }) {
     let sel;
     if (msgId) sel = `[data-msgid="${CSS.escape(platform + ':' + msgId)}"]`;
     else if (userId) sel = `[data-user="${CSS.escape(platform + ':' + userId)}"]`;
     else sel = `.msg[data-msgid^="${CSS.escape(platform + ':')}"]`;
-    log.querySelectorAll(sel).forEach(el => el.remove());
+    log.querySelectorAll(sel).forEach(el => {
+      if (el.classList.contains('removed')) return;
+      el.classList.add('removed');
+      setTimeout(() => el.remove(), 700);
+    });
     store.remove(m => m.platform === platform &&
       (msgId ? m.id === msgId : userId ? !!m.user && m.user.id === userId : true));
+
+    // "Ana has been silenced for 10 minutes." like a WoW system message
+    if (!cfg.mod_notices || !userId || (action !== 'timeout' && action !== 'ban')) return;
+    const shown = name || names.get(platform + ':' + userId) || login;
+    if (!shown) return;
+    if ([shown, login].filter(Boolean).some(n => cfg.hiddenUsers.has(n.toLowerCase()))) return; // hidden bots stay silent
+    const text = action === 'timeout' && duration > 0
+      ? WC.text('timeout', { name: shown, time: WC.duration(duration) })
+      : WC.text('ban', { name: shown });
+    add({
+      id: `${action}-${userId}-${Date.now()}`, platform, kind: 'system', text,
+      fragments: [{ type: 'text', text }], emoteScopes: [],
+    });
   }
 
   function status(text) {
